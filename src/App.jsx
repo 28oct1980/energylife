@@ -234,83 +234,155 @@ export default function App() {
   // — Generar imagen descargable con Canvas —
   const handleDownloadImage = (r) => {
     const canvas = document.createElement("canvas");
-    canvas.width = 900; canvas.height = 500;
+    canvas.width = 1000; canvas.height = 520;
     const ctx = canvas.getContext("2d");
 
-    // Fondo
-    const bg = ctx.createLinearGradient(0, 0, 900, 500);
-    bg.addColorStop(0, "#0d1a2e"); bg.addColorStop(1, "#07080f");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, 900, 500);
+    // Fondo oscuro
+    ctx.fillStyle = "#080c14";
+    ctx.fillRect(0, 0, 1000, 520);
 
-    // Borde dorado
-    ctx.strokeStyle = "rgba(212,168,83,0.4)"; ctx.lineWidth = 1.5;
-    ctx.strokeRect(20, 20, 860, 460);
+    // Gradiente de energía superior derecha
+    const glow1 = ctx.createRadialGradient(850, 80, 0, 850, 80, 350);
+    glow1.addColorStop(0, "rgba(0,210,255,0.12)");
+    glow1.addColorStop(1, "transparent");
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, 1000, 520);
 
-    // Línea decorativa superior
-    const lineGrad = ctx.createLinearGradient(60, 0, 840, 0);
-    lineGrad.addColorStop(0, "transparent"); lineGrad.addColorStop(0.3, "#d4a853");
-    lineGrad.addColorStop(0.7, "#d4a853"); lineGrad.addColorStop(1, "transparent");
-    ctx.strokeStyle = lineGrad; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(60, 60); ctx.lineTo(840, 60); ctx.stroke();
+    // Gradiente inferior izquierda
+    const glow2 = ctx.createRadialGradient(150, 440, 0, 150, 440, 280);
+    glow2.addColorStop(0, "rgba(0,255,180,0.08)");
+    glow2.addColorStop(1, "transparent");
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, 1000, 520);
 
-    // Título
-    ctx.fillStyle = "#6a5a40"; ctx.font = "500 13px sans-serif";
+    // Grid sutil
+    ctx.strokeStyle = "rgba(0,210,255,0.04)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 1000; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 520); ctx.stroke();
+    }
+    for (let y = 0; y < 520; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1000, y); ctx.stroke();
+    }
+
+    // Borde cian
+    ctx.strokeStyle = "rgba(0,210,255,0.2)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(20, 20, 960, 480);
+
+    // Línea superior decorativa con gradiente
+    const lineGrad = ctx.createLinearGradient(60, 0, 940, 0);
+    lineGrad.addColorStop(0, "transparent");
+    lineGrad.addColorStop(0.3, "#00d2ff");
+    lineGrad.addColorStop(0.7, "#00ffb4");
+    lineGrad.addColorStop(1, "transparent");
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(60, 58); ctx.lineTo(940, 58); ctx.stroke();
+
+    // Etiqueta superior
+    ctx.fillStyle = "rgba(0,210,255,0.5)";
+    ctx.font = "600 12px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("TU HORIZONTE DE VIDA · ESTIMACIÓN OMS 2024", 450, 100);
+    ctx.letterSpacing = "0.14em";
+    ctx.fillText("TU CAPITAL DE VIDA · OMS 2024", 500, 95);
 
-    // Nombre
-    ctx.fillStyle = "#f0e4cc"; ctx.font = "300 26px Georgia, serif";
-    ctx.fillText(form.name || "Viajero", 450, 145);
+    // Nombre de la persona
+    ctx.fillStyle = "rgba(220,235,255,0.8)";
+    ctx.font = "500 22px sans-serif";
+    ctx.fillText(form.name || "Viajero", 500, 135);
 
-    // Número grande
-    ctx.fillStyle = "#d4a853"; ctx.font = "200 130px Georgia, serif";
-    ctx.fillText(r.adjustedLE, 450, 290);
+    // Número grande con gradiente cian→verde
+    const numGrad = ctx.createLinearGradient(350, 150, 650, 300);
+    numGrad.addColorStop(0, "#00d2ff");
+    numGrad.addColorStop(0.6, "#00ffb4");
+    numGrad.addColorStop(1, "#ffffff");
+    ctx.fillStyle = numGrad;
+    ctx.font = "800 140px sans-serif";
+    ctx.fillText(r.remaining, 500, 300);
 
     // Label bajo el número
-    ctx.fillStyle = "#5a5040"; ctx.font = "400 14px sans-serif";
-    ctx.fillText("AÑOS DE ESPERANZA DE VIDA ESTIMADA", 450, 320);
+    ctx.fillStyle = "rgba(0,255,180,0.65)";
+    ctx.font = "600 15px sans-serif";
+    ctx.fillText("AÑOS POR VIVIR · ¡ESTE ES TU TESORO!", 500, 335);
 
-    // Stats secundarios
-    ctx.fillStyle = "rgba(212,168,83,0.15)";
-    ctx.roundRect(120, 345, 200, 72, 10); ctx.fill();
-    ctx.roundRect(350, 345, 200, 72, 10); ctx.fill();
-    ctx.roundRect(580, 345, 200, 72, 10); ctx.fill();
+    // Frase motivadora
+    const motivator = r.remaining >= 40
+      ? "Décadas increíbles te esperan. ¿Qué vas a hacer con todo ese tiempo?"
+      : r.remaining >= 20
+      ? "Más de dos décadas de experiencias únicas te esperan."
+      : "Cada año es un regalo. Hazlo contar al máximo.";
+    ctx.fillStyle = "rgba(200,225,255,0.45)";
+    ctx.font = "300 14px sans-serif";
+    ctx.fillText(motivator, 500, 365);
 
-    const drawStat = (x, val, label) => {
-      ctx.fillStyle = "#d4a853"; ctx.font = "300 26px Georgia, serif";
-      ctx.fillText(val, x, 385);
-      ctx.fillStyle = "#6a6050"; ctx.font = "400 11px sans-serif";
-      ctx.fillText(label, x, 403);
+    // Línea separadora
+    ctx.strokeStyle = "rgba(0,210,255,0.1)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(120, 385); ctx.lineTo(880, 385); ctx.stroke();
+
+    // Stats en 3 cajas
+    const drawStatBox = (x, val, label, highlight) => {
+      // Caja
+      ctx.fillStyle = highlight ? "rgba(0,255,180,0.07)" : "rgba(0,210,255,0.05)";
+      roundRect(ctx, x - 110, 395, 220, 72, 10);
+      ctx.fill();
+      ctx.strokeStyle = highlight ? "rgba(0,255,180,0.25)" : "rgba(0,210,255,0.15)";
+      ctx.lineWidth = 1;
+      roundRect(ctx, x - 110, 395, 220, 72, 10);
+      ctx.stroke();
+      // Valor
+      ctx.fillStyle = highlight ? "#00ffb4" : "#00d2ff";
+      ctx.font = "700 28px sans-serif";
+      ctx.fillText(val, x, 432);
+      // Label
+      ctx.fillStyle = "rgba(180,210,240,0.4)";
+      ctx.font = "600 11px sans-serif";
+      ctx.fillText(label, x, 452);
     };
-    drawStat(220, Math.floor(r.age) + " años", "EDAD ACTUAL");
-    drawStat(450, r.remaining + " años", "POR VIVIR");
+
+    drawStatBox(230, Math.floor(r.age) + " años", "EDAD ACTUAL", false);
+    drawStatBox(500, r.remaining + " años", "⚡ AÑOS POR VIVIR", true);
     const sign = r.totalMod >= 0 ? "+" : "";
-    drawStat(680, sign + r.totalMod + " años", "AJUSTE HÁBITOS");
+    drawStatBox(770, sign + r.totalMod + " años", "GANADOS POR HÁBITOS", false);
 
-    // URL del sitio
-    ctx.fillStyle = "#3a3020"; ctx.font = "400 12px sans-serif";
-    ctx.fillText(SITE_URL, 450, 455);
+    // URL
+    ctx.fillStyle = "rgba(0,210,255,0.2)";
+    ctx.font = "400 11px sans-serif";
+    ctx.fillText("energylife.vercel.app", 500, 490);
 
-    // Descargar
     const link = document.createElement("a");
-    link.download = `horizonte-de-vida-${form.name || "resultado"}.png`;
+    link.download = `capital-de-vida-${form.name || "resultado"}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
 
+  // Helper para roundRect compatible con todos los navegadores
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
   // — Cargar Disqus —
   useEffect(() => {
     if (step !== 3) return;
-    // Limpia instancia previa si el usuario recalculó
     if (window.DISQUS) { window.DISQUS.reset({ reload: true }); return; }
     window.disqus_config = function () {
-      this.page.url = SITE_URL;
-      this.page.identifier = "horizonte-de-vida-main";
+      this.page.url = "https://energylife.vercel.app/";
+      this.page.identifier = "capital-de-vida-main";
       this.language = "es";
     };
     const script = document.createElement("script");
-    // ⚠️ REEMPLAZA "TU-SHORTNAME" con el shortname de tu cuenta en disqus.com
-    script.src = "https://TU-SHORTNAME.disqus.com/embed.js";
+    script.src = "https://28oct1980.disqus.com/embed.js";
     script.setAttribute("data-timestamp", +new Date());
     document.body.appendChild(script);
   }, [step]);
